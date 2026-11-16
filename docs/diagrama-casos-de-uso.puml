@@ -1,0 +1,61 @@
+@startuml diagrama-casos-de-uso
+' Sistema de Gestão de Biblioteca Universitária — TP1
+' Aluno: Caio Mozeika — Disciplina: 26E4_5
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #FDFDF7
+  BorderColor #333333
+  ArrowColor #333333
+}
+skinparam shadowing false
+
+actor "Membro" as membro
+actor "Aluno" as aluno
+actor "Professor" as professor
+actor "Funcionário" as funcionario
+actor "Bibliotecário /\nAdministrador" as biblio
+
+aluno --|> membro
+professor --|> membro
+funcionario --|> membro
+biblio --|> membro
+
+rectangle "Sistema de Gestão de Biblioteca Universitária" {
+  usecase "UC-01\nConsultar acervo" as UC01
+  usecase "UC-02\nRealizar empréstimo" as UC02
+  usecase "UC-03\nRegistrar devolução" as UC03
+  usecase "UC-04\nReservar livro" as UC04
+  usecase "UC-05\nCadastrar livro\ne exemplar" as UC05
+  usecase "UC-06\nCadastrar membro" as UC06
+  usecase "UC-07\nQuitar multa" as UC07
+  usecase "UC-08\nAutenticar-se" as UC08
+  usecase "UC-09\nConsultar empréstimos\nem atraso" as UC09
+
+  usecase "Verificar regras\nde empréstimo" as VER
+  usecase "Calcular multa\npor atraso" as CALC
+  usecase "Notificar reserva" as NOTIF
+  usecase "Aplicar multa" as APL
+  usecase "Cancelar reserva" as CANC
+
+  UC02 ..> VER : <<include>>
+  UC03 ..> CALC : <<include>>
+  APL .up.> UC03 : <<extend>>
+  NOTIF .up.> UC03 : <<extend>>
+  CANC .up.> UC04 : <<extend>>
+}
+
+membro --> UC01
+membro --> UC02
+membro --> UC04
+membro --> UC08
+
+biblio --> UC02
+biblio --> UC03
+biblio --> UC05
+biblio --> UC06
+biblio --> UC07
+biblio --> UC09
+
+@enduml

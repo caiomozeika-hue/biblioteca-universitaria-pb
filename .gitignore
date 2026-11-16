@@ -1,0 +1,14 @@
+# IntelliJ
+.idea/
+*.iml
+out/
+
+# Maven
+target/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Entregas geradas
+*.zip
