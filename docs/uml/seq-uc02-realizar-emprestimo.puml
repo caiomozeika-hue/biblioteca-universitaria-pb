@@ -1,0 +1,60 @@
+@startuml seq-uc02-realizar-emprestimo
+' Projeto de Bloco 26E4_5 · TP2 · Caio Mozeika
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+autonumber
+title Diagrama de Sequência · UC-02 Realizar empréstimo\nProjeto de Bloco 26E4_5 · Caio Mozeika
+
+actor Bibliotecário as ator
+participant ":MenuConsole" as menu
+participant ":Biblioteca" as bib
+participant "operador:Bibliotecario" as op
+participant ":CadastroMembros" as cad
+participant ":Acervo" as acervo
+participant "regra:RegraEmprestimo" as regra
+participant "m:Membro" as m
+participant "ex:Exemplar" as ex
+participant "livro:Livro" as livro
+
+ator -> menu : opção 2, matrícula, patrimônio
+menu -> bib : realizarEmprestimo(operador, matricula, patrimonio)
+bib -> op : podeAdministrar()
+op --> bib : true (Bibliotecario sobrescreve)
+bib -> cad : buscar(matricula)
+alt matrícula inexistente (A4)
+  cad --> bib : RegistroNaoEncontradoException
+  bib --> menu : RegistroNaoEncontradoException
+  menu --> ator : "ERRO: Membro não encontrado"
+end
+cad --> bib : m
+bib -> acervo : buscarExemplar(patrimonio)
+acervo --> bib : ex
+
+loop para cada regra em regrasEmprestimo (Limite RN-03, Multa RN-05, Exemplar RN-06/RN-07)
+  bib -> regra : verificar(m, ex)
+  note left of regra : chamada polimórfica: cada\nimplementação consulta uma coisa
+  regra -> m : atingiuLimiteEmprestimos() [RegraLimiteEmprestimos]
+  regra -> m : possuiMultaPendente() [RegraMultaPendente]
+  regra -> ex : podeSerEmprestadoPara(m) [RegraExemplarDisponivel]
+  alt regra violada (A1, A2, A3)
+    regra --> bib : RegraNegocioException(codigo)
+    bib --> menu : RegraNegocioException
+    menu --> ator : "RECUSADO [RN-xx] motivo"
+  end
+end
+
+create "e:Emprestimo" as e
+bib -> e : new Emprestimo(ex, m, hoje)
+e -> m : getPrazoEmprestimoDias()
+m --> e : 14 (RN-01)
+e -> ex : marcarEmprestado()
+e -> m : adicionarEmprestimo(e)
+bib -> bib : emprestimos.add(e)
+bib -> livro : buscarReservaDe(m)
+opt membro tinha reserva para o livro
+  bib -> livro : removerReserva(r)
+end
+bib --> menu : e
+menu --> ator : confirmação com prazo de devolução
+@enduml

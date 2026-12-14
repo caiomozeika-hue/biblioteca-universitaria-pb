@@ -1,0 +1,25 @@
+@startuml com-uc01-consultar-acervo
+' Projeto de Bloco 26E4_5 · TP2 · Caio Mozeika
+' Diagrama de comunicação (PlantUML não tem notação nativa: objetos como
+' retângulos, vínculos como linhas e mensagens numeradas nos vínculos).
+skinparam shadowing false
+skinparam rectangle {
+  BackgroundColor #FDFDF7
+  BorderColor #333333
+}
+skinparam defaultTextAlignment left
+left to right direction
+title Diagrama de Comunicação · UC-01 Consultar acervo\nProjeto de Bloco 26E4_5 · Caio Mozeika
+
+actor Membro as ator
+rectangle "<u>:MenuConsole</u>" as menu
+rectangle "<u>:Biblioteca</u>" as bib
+rectangle "<u>:Acervo</u>" as acervo
+rectangle "<u>livro:Livro</u>" as livro
+
+ator -- menu : "1: escolher opção 1 e informar termo ->"
+menu -- bib : "2: consultarAcervo(termo) ->\n6: buscarLivro(isbn) -> [opt]"
+bib -- acervo : "3: pesquisar(termo) ->\n7: buscarLivro(isbn) ->"
+acervo -- livro : "4*: [termo não vazio] corresponde(termo) ->"
+menu -- livro : "5*: contarDisponiveis(), contarEmprestados(),\n     tamanhoFila() ->\n8: getExemplares() -> [opt]"
+@enduml

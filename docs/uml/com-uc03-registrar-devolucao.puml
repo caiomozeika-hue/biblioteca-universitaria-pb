@@ -1,0 +1,31 @@
+@startuml com-uc03-registrar-devolucao
+' Projeto de Bloco 26E4_5 · TP2 · Caio Mozeika
+skinparam shadowing false
+skinparam rectangle {
+  BackgroundColor #FDFDF7
+  BorderColor #333333
+}
+skinparam defaultTextAlignment left
+title Diagrama de Comunicação · UC-03 Registrar devolução\nProjeto de Bloco 26E4_5 · Caio Mozeika
+
+actor Bibliotecário as ator
+rectangle "<u>:MenuConsole</u>" as menu
+rectangle "<u>:Biblioteca</u>" as bib
+rectangle "<u>:Acervo</u>" as acervo
+rectangle "<u>ex:Exemplar</u>" as ex
+rectangle "<u>e:Emprestimo</u>" as e
+rectangle "<u>m:Membro</u>" as m
+rectangle "<u>multa:Multa</u>" as multa
+rectangle "<u>livro:Livro</u>" as livro
+rectangle "<u>r:ResultadoDevolucao</u>" as res
+
+ator -down- menu : "1: informar patrimônio, data e estado ->"
+menu -down- bib : "2: registrarDevolucao(operador, patrimonio, data, estado) ->\n2.1: exigirAdministrador(operador) (próprio objeto)\n2.3: buscarEmprestimoAtivo(ex) (próprio objeto)\n2.6: destinarExemplarDevolvido(ex) (próprio objeto)"
+bib -left- acervo : "2.2: buscarExemplar(patrimonio) ->"
+bib -down- e : "2.4: encerrar(data) ->"
+e -down- m : "2.4.1: removerEmprestimo(e) ->\n2.4.3: [atraso > 0] adicionarMulta(multa) ->"
+e -right- multa : "2.4.2: [atraso > 0] <<create>> Multa(e, dias) ->"
+bib -right- ex : "2.5: [estado informado] atualizarEstado(estado) ->\n2.6.2a: [há reserva] reterPara(membro) ->\n2.6.2b: [sem reserva] liberar() ->"
+bib -down- livro : "2.6.1: proximaReservaAguardando() ->"
+bib -left- res : "2.7: <<create>> ResultadoDevolucao(e, multa, notificado) ->"
+@enduml

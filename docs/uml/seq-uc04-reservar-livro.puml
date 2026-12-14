@@ -1,0 +1,42 @@
+@startuml seq-uc04-reservar-livro
+' Projeto de Bloco 26E4_5 · TP2 · Caio Mozeika
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+autonumber
+title Diagrama de Sequência · UC-04 Reservar livro\nProjeto de Bloco 26E4_5 · Caio Mozeika
+
+actor Membro as ator
+participant ":MenuConsole" as menu
+participant ":Biblioteca" as bib
+participant ":CadastroMembros" as cad
+participant ":Acervo" as acervo
+participant "livro:Livro" as livro
+
+ator -> menu : opção 4 e ISBN
+menu -> bib : reservarLivro(matricula, isbn)
+bib -> cad : buscar(matricula)
+cad --> bib : m
+bib -> acervo : buscarLivro(isbn)
+acervo --> bib : livro
+bib -> livro : possuiExemplarDisponivel()
+livro --> bib : boolean
+alt há exemplar disponível (A1, RN-04)
+  bib --> menu : RegraNegocioException("RN-04")
+  menu --> ator : "RECUSADO: solicite o empréstimo diretamente"
+end
+bib -> livro : buscarReservaDe(m)
+livro --> bib : Optional<Reserva>
+alt membro já está na fila (A2, RF-28)
+  bib --> menu : RegraNegocioException("RF-28")
+  menu --> ator : "RECUSADO: reserva já existe (posição N)"
+end
+create "r:Reserva" as r
+bib -> r : new Reserva(livro, m, hoje)
+bib -> livro : adicionarReserva(r)
+note right of livro : entra no fim da fila (RF-27)
+bib --> menu : r
+menu -> livro : posicaoNaFila(m)
+livro --> menu : posição
+menu --> ator : confirmação com a posição na fila
+@enduml

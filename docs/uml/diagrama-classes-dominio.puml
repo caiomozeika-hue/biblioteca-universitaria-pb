@@ -1,0 +1,164 @@
+@startuml diagrama-classes-dominio
+' Sistema de Gestão de Biblioteca Universitária · TP2
+' Aluno: Caio Mozeika · Disciplina: 26E4_5 Projeto de Bloco
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam class {
+  BackgroundColor #FDFDF7
+  BorderColor #333333
+  ArrowColor #333333
+}
+hide empty members
+title Diagrama de Classes 1/2 · Domínio (pacote dominio)\nProjeto de Bloco 26E4_5 · Caio Mozeika
+
+abstract class Membro {
+  - matricula : String
+  - nome : String
+  - emprestimosAtivos : List<Emprestimo>
+  - multas : List<Multa>
+  # Membro(matricula : String, nome : String)
+  + {abstract} getTipo() : String
+  + {abstract} descreverVinculo() : String
+  + podeAdministrar() : boolean
+  + getPrazoEmprestimoDias() : int
+  + getLimiteEmprestimos() : int
+  + atingiuLimiteEmprestimos() : boolean
+  + quantidadeEmprestimosAtivos() : int
+  + possuiMultaPendente() : boolean
+  + totalMultasPendentes() : BigDecimal
+  + listarMultasPendentes() : List<Multa>
+  ~ adicionarEmprestimo(e : Emprestimo)
+  ~ removerEmprestimo(e : Emprestimo)
+  ~ adicionarMulta(m : Multa)
+}
+
+class Aluno {
+  - curso : String
+  + Aluno(matricula, nome, curso)
+  + getTipo() : String
+  + descreverVinculo() : String
+}
+
+class Professor {
+  - departamento : String
+  + Professor(matricula, nome, departamento)
+  + getTipo() : String
+  + descreverVinculo() : String
+}
+
+class Funcionario {
+  - setor : String
+  + Funcionario(matricula, nome, setor)
+  + getTipo() : String
+  + descreverVinculo() : String
+}
+
+class Bibliotecario {
+  + Bibliotecario(matricula, nome)
+  + getTipo() : String
+  + podeAdministrar() : boolean
+}
+
+class Livro {
+  - isbn : String
+  - titulo : String
+  - autor : String
+  - exemplares : List<Exemplar>
+  - filaReservas : Deque<Reserva>
+  + Livro(isbn, titulo, autor)
+  + adicionarExemplar(patrimonio : String, estado : EstadoConservacao) : Exemplar
+  + corresponde(termo : String) : boolean
+  + contarDisponiveis() : long
+  + contarEmprestados() : long
+  + possuiExemplarDisponivel() : boolean
+  + listarExemplaresDisponiveis() : List<Exemplar>
+  + adicionarReserva(r : Reserva)
+  + proximaReservaAguardando() : Optional<Reserva>
+  + buscarReservaDe(m : Membro) : Optional<Reserva>
+  + removerReserva(r : Reserva) : boolean
+  + posicaoNaFila(m : Membro) : int
+  + tamanhoFila() : int
+}
+
+class Exemplar {
+  - codigoPatrimonio : String
+  - estado : EstadoConservacao
+  - situacao : SituacaoExemplar
+  ~ Exemplar(patrimonio, livro, estado)
+  + estaDisponivel() : boolean
+  + podeSerEmprestadoPara(m : Membro) : boolean
+  + marcarEmprestado()
+  + reterPara(m : Membro)
+  + liberar()
+  + atualizarEstado(e : EstadoConservacao)
+  + estaRetidoPara(m : Membro) : boolean
+}
+
+enum EstadoConservacao {
+  BOM
+  REGULAR
+  DANIFICADO
+  EXTRAVIADO
+  - permiteEmprestimo : boolean
+  + permiteEmprestimo() : boolean
+  + {static} deTexto(t : String) : EstadoConservacao
+}
+
+enum SituacaoExemplar {
+  DISPONIVEL
+  EMPRESTADO
+  RETIDO_RESERVA
+}
+
+class Emprestimo <<final>> {
+  - id : int
+  - dataRetirada : LocalDate
+  - prazoDevolucao : LocalDate
+  - dataDevolucao : LocalDate
+  + Emprestimo(ex : Exemplar, m : Membro, retirada : LocalDate)
+  + isAtivo() : boolean
+  + calcularDiasAtraso(ref : LocalDate) : long
+  + encerrar(data : LocalDate) : Optional<Multa>
+}
+
+class Multa {
+  - diasAtraso : long
+  - valor : BigDecimal
+  - dataQuitacao : LocalDate
+  ~ Multa(e : Emprestimo, diasAtraso : long)
+  + quitar(data : LocalDate)
+  + isQuitada() : boolean
+}
+
+class Reserva {
+  - dataReserva : LocalDate
+  + Reserva(l : Livro, m : Membro, data : LocalDate)
+}
+
+class ParametrosEmprestimo <<utility>> {
+  + {static} PRAZO_PADRAO_DIAS : int = 14
+  + {static} LIMITE_EMPRESTIMOS_ATIVOS : int = 3
+  + {static} VALOR_MULTA_POR_DIA : BigDecimal = 2.00
+}
+
+Membro <|-- Aluno
+Membro <|-- Professor
+Membro <|-- Funcionario
+Funcionario <|-- Bibliotecario
+
+Livro "1" *-down- "0..*" Exemplar : exemplares >
+Livro "1" o-- "0..*" Reserva : filaReservas {ordered} >
+Reserva "0..*" --> "1" Membro : membro >
+Exemplar "0..*" -right-> "0..1" Membro : retidoPara >
+Exemplar --> EstadoConservacao
+Exemplar --> SituacaoExemplar
+Emprestimo "0..*" --> "1" Exemplar : exemplar >
+Membro "1" -- "0..3" Emprestimo : emprestimosAtivos
+Emprestimo "1" *-- "0..1" Multa : multa >
+Membro "1" o-- "0..*" Multa : multas >
+Membro ..> ParametrosEmprestimo : <<use>>
+Multa ..> ParametrosEmprestimo : <<use>>
+
+@enduml

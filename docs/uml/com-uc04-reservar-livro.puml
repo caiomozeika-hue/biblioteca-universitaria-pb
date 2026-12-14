@@ -1,0 +1,26 @@
+@startuml com-uc04-reservar-livro
+' Projeto de Bloco 26E4_5 · TP2 · Caio Mozeika
+skinparam shadowing false
+skinparam rectangle {
+  BackgroundColor #FDFDF7
+  BorderColor #333333
+}
+skinparam defaultTextAlignment left
+title Diagrama de Comunicação · UC-04 Reservar livro\nProjeto de Bloco 26E4_5 · Caio Mozeika
+
+actor Membro as ator
+rectangle "<u>:MenuConsole</u>" as menu
+rectangle "<u>:Biblioteca</u>" as bib
+rectangle "<u>:CadastroMembros</u>" as cad
+rectangle "<u>:Acervo</u>" as acervo
+rectangle "<u>livro:Livro</u>" as livro
+rectangle "<u>r:Reserva</u>" as r
+
+ator -down- menu : "1: escolher opção 4 e informar ISBN ->"
+menu -down- bib : "2: reservarLivro(matricula, isbn) ->"
+bib -left- cad : "2.1: buscar(matricula) ->"
+bib -right- acervo : "2.2: buscarLivro(isbn) ->"
+bib -down- livro : "2.3: possuiExemplarDisponivel() ->\n2.4: buscarReservaDe(m) ->\n2.6: adicionarReserva(r) ->"
+bib -down- r : "2.5: [sem exemplar disponível e sem reserva anterior]\n<<create>> Reserva(livro, m, hoje) ->"
+menu -right- livro : "3: posicaoNaFila(m) ->"
+@enduml

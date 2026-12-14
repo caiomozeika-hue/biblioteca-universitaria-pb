@@ -2,7 +2,7 @@
 
 **Aluno:** Caio Mozeika
 **Disciplina:** 26E4_5 — Projeto de Bloco
-**Entrega:** TP1
+**Entrega:** TP1 (revisado no TP2: herança retirada do diagrama de casos de uso, conforme feedback)
 
 ---
 
@@ -13,19 +13,19 @@
 | **Membro** | Primário | Consulta o acervo, solicita empréstimo, solicita devolução, reserva livros e cancela reservas próprias. Especializa-se em Aluno, Professor e Funcionário (mesmo comportamento no TP1; a distinção fica registrada para diferenciação futura de regras). |
 | **Bibliotecário / Administrador** | Primário | Cadastra livros, exemplares e membros; processa empréstimos e devoluções; aplica e quita multas; consulta relatórios de atraso. |
 
-O ator **Bibliotecário/Administrador** também pode executar tudo o que o Membro executa (consultar acervo), o que está representado no diagrama por generalização.
+O ator **Bibliotecário** também consulta o acervo e reserva livros, representado por associações diretas com esses casos de uso. A especialização (Aluno, Professor, Funcionário e Bibliotecário como tipo de Funcionário) passou a ser modelada como herança no diagrama de classes do TP2.
 
 ## 2. Diagrama de casos de uso
 
-![Diagrama de casos de uso](diagrama-casos-de-uso.png)
+![Diagrama de casos de uso](uml/diagrama-casos-de-uso.png)
 
-Fonte editável: `docs/diagrama-casos-de-uso.puml` (PlantUML).
+Fonte editável: `docs/uml/diagrama-casos-de-uso.puml` (PlantUML).
 
 Relações utilizadas:
 
 - **`<<include>>`**: *Realizar empréstimo* sempre inclui *Verificar regras de empréstimo* (limite de 3, exemplar disponível, multa pendente). *Registrar devolução* sempre inclui *Calcular multa por atraso* (que resulta em zero quando não há atraso).
 - **`<<extend>>`**: *Notificar reserva* estende *Registrar devolução* apenas quando o livro devolvido tem fila de reserva. *Aplicar multa* estende *Registrar devolução* apenas quando há atraso.
-- **Generalização**: Aluno, Professor e Funcionário especializam Membro; Bibliotecário generaliza Membro (herda a consulta ao acervo).
+- **Sem generalização entre atores** (revisão do TP2): a herança pertence ao diagrama de classes.
 
 ## 3. Cenários detalhados
 
@@ -33,7 +33,7 @@ Relações utilizadas:
 
 | Campo | Descrição |
 |---|---|
-| **Ator principal** | Membro (e Bibliotecário, por generalização) |
+| **Ator principal** | Membro (e Bibliotecário) |
 | **Requisitos** | RF-10, RF-11 |
 | **Pré-condições** | O acervo possui ao menos um livro cadastrado. |
 | **Pós-condições** | Nenhuma alteração de estado; o membro visualiza o resultado da busca. |

@@ -1,0 +1,169 @@
+@startuml diagrama-classes-servico
+' Sistema de Gestão de Biblioteca Universitária · TP2
+' Aluno: Caio Mozeika · Disciplina: 26E4_5 Projeto de Bloco
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam nodesep 50
+skinparam ranksep 60
+skinparam class {
+  BackgroundColor #FDFDF7
+  BorderColor #333333
+  ArrowColor #333333
+}
+skinparam package {
+  BorderColor #777777
+}
+hide empty members
+title Diagrama de Classes 2/2 · Serviço, regras, exceções e interface\nProjeto de Bloco 26E4_5 · Caio Mozeika
+
+class Main {
+  + {static} main(args : String[])
+}
+
+package util {
+  class Formatos <<utility>> {
+    + {static} data(d : LocalDate) : String
+    + {static} lerData(texto : String) : LocalDate
+    + {static} moeda(v : BigDecimal) : String
+  }
+}
+
+package ui {
+  class MenuConsole {
+    - {static} OPCOES : String[]
+    - entrada : Scanner
+    - operador : Membro
+    + MenuConsole(b : Biblioteca, s : Scanner, operador : Membro)
+    + executar()
+    - despachar(opcao : int) : boolean
+    - lerTexto(rotulo : String) : String
+    - lerInteiro(rotulo : String) : int
+    - lerDataOpcional(rotulo : String) : LocalDate
+  }
+  class DadosExemplo <<utility>> {
+    + {static} popular(b : Biblioteca) : Bibliotecario
+  }
+}
+
+package servico {
+  class Biblioteca {
+    - emprestimos : List<Emprestimo>
+    - regrasEmprestimo : List<RegraEmprestimo>
+    - relogio : Clock
+    + Biblioteca()
+    + Biblioteca(relogio : Clock)
+    + hoje() : LocalDate
+    + identificar(matricula) : Membro
+    + registrarAdministradorInicial(b : Bibliotecario)
+    + consultarAcervo(termo) : List<Livro>
+    + buscarLivro(isbn) : Livro
+    + realizarEmprestimo(op : Membro, matricula, patrimonio) : Emprestimo
+    + registrarDevolucao(op : Membro, patrimonio, data, estado) : ResultadoDevolucao
+    + reservarLivro(matricula, isbn) : Reserva
+    + cancelarReserva(matricula, isbn)
+    + listarLivrosReservadosPor(m : Membro) : List<Livro>
+    + cadastrarLivro(op, isbn, titulo, autor) : Livro
+    + cadastrarExemplar(op, isbn, patrimonio, estado) : Exemplar
+    + atualizarEstadoExemplar(op, patrimonio, estado)
+    + cadastrarMembro(op, novo : Membro)
+    + consultarMembro(op, matricula) : Membro
+    + listarMembros() : List<Membro>
+    + quitarMultas(op, matricula) : BigDecimal
+    + listarEmprestimosEmAtraso(op) : List<Emprestimo>
+    + getHistoricoEmprestimos() : List<Emprestimo>
+    - exigirAdministrador(op : Membro, operacao : String)
+    - buscarEmprestimoAtivo(ex : Exemplar) : Emprestimo
+    - repassarCopiaRetidaPara(l : Livro, m : Membro)
+    - destinarExemplarDevolvido(ex : Exemplar) : Optional<Membro>
+  }
+  class Acervo {
+    - livrosPorIsbn : Map<String, Livro>
+    - exemplaresPorPatrimonio : Map<String, Exemplar>
+    + cadastrarLivro(isbn, titulo, autor) : Livro
+    + cadastrarExemplar(isbn, patrimonio, estado) : Exemplar
+    + buscarLivro(isbn) : Livro
+    + buscarExemplar(patrimonio) : Exemplar
+    + pesquisar(termo) : List<Livro>
+  }
+  class CadastroMembros {
+    - membrosPorMatricula : Map<String, Membro>
+    + cadastrar(m : Membro)
+    + buscar(matricula) : Membro
+    + listar() : List<Membro>
+    + estaVazio() : boolean
+  }
+  class ResultadoDevolucao <<record>> {
+    + emprestimo : Emprestimo
+    + multa : Optional<Multa>
+    + membroNotificado : Optional<Membro>
+  }
+}
+
+package regras {
+  interface RegraEmprestimo {
+    + verificar(m : Membro, ex : Exemplar)
+  }
+  class RegraLimiteEmprestimos {
+    + verificar(m, ex)
+  }
+  class RegraMultaPendente {
+    + verificar(m, ex)
+  }
+  class RegraExemplarDisponivel {
+    + verificar(m, ex)
+    - sugerirAlternativa(ex) : String
+  }
+}
+
+package excecao {
+  abstract class BibliotecaException
+  class RegistroNaoEncontradoException
+  class RegistroDuplicadoException
+  class RegraNegocioException {
+    - codigoRegra : String
+    + getCodigoRegra() : String
+  }
+  class OperacaoNaoPermitidaException
+}
+
+package dominio <<Rectangle>> {
+  class Membro
+  class Livro
+  class Exemplar
+  class Emprestimo
+}
+
+class "java.lang.Exception" as Exception
+
+Main ..> Biblioteca : <<create>>
+Main ..> MenuConsole : <<create>>
+Main ..> DadosExemplo : <<use>>
+MenuConsole ..> Formatos : <<use>>
+RegraMultaPendente ..> Formatos : <<use>>
+MenuConsole --> "1" Biblioteca : biblioteca >
+MenuConsole --> "1" Membro : operador >
+DadosExemplo ..> Biblioteca : <<use>>
+
+Biblioteca *-- "1" Acervo : acervo >
+Biblioteca *-- "1" CadastroMembros : cadastroMembros >
+Biblioteca *-- "3" RegraEmprestimo : regrasEmprestimo >
+Biblioteca o-- "0..*" Emprestimo : emprestimos >
+Biblioteca ..> ResultadoDevolucao : <<create>>
+Biblioteca ..> BibliotecaException : <<throws>>
+
+Acervo o-- "0..*" Livro
+Acervo o-- "0..*" Exemplar
+CadastroMembros o-- "0..*" Membro
+
+RegraEmprestimo <|.. RegraLimiteEmprestimos
+RegraEmprestimo <|.. RegraMultaPendente
+RegraEmprestimo <|.. RegraExemplarDisponivel
+RegraEmprestimo ..> RegraNegocioException : <<throws>>
+
+Exception <|-- BibliotecaException
+BibliotecaException <|-- RegistroNaoEncontradoException
+BibliotecaException <|-- RegistroDuplicadoException
+BibliotecaException <|-- RegraNegocioException
+BibliotecaException <|-- OperacaoNaoPermitidaException
+
+@enduml

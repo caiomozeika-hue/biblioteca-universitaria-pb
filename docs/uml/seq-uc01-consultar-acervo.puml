@@ -1,0 +1,48 @@
+@startuml seq-uc01-consultar-acervo
+' Projeto de Bloco 26E4_5 · TP2 · Caio Mozeika
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+autonumber
+title Diagrama de Sequência · UC-01 Consultar acervo\nProjeto de Bloco 26E4_5 · Caio Mozeika
+
+actor Membro as ator
+participant ":MenuConsole" as menu
+participant ":Biblioteca" as bib
+participant ":Acervo" as acervo
+participant "livro:Livro" as livro
+
+ator -> menu : escolhe opção 1 e informa termo
+menu -> bib : consultarAcervo(termo)
+bib -> acervo : pesquisar(termo)
+loop para cada livro do mapa livrosPorIsbn
+  alt termo vazio (A2)
+    note right of acervo : entra sem filtro
+  else termo informado
+    acervo -> livro : corresponde(termo)
+    livro --> acervo : boolean
+  end
+end
+acervo --> bib : List<Livro> ordenada por título
+bib --> menu : List<Livro>
+
+alt lista vazia (A1)
+  menu --> ator : "Nenhum livro encontrado para o termo informado"
+else há resultados
+  loop para cada livro
+    menu -> livro : contarDisponiveis()
+    menu -> livro : contarEmprestados()
+    menu -> livro : tamanhoFila()
+  end
+  menu --> ator : lista com disponíveis e emprestados (RF-11)
+  opt Membro informa um ISBN para detalhar
+    ator -> menu : ISBN
+    menu -> bib : buscarLivro(isbn)
+    bib -> acervo : buscarLivro(isbn)
+    acervo --> bib : livro
+    bib --> menu : livro
+    menu -> livro : getExemplares()
+    menu --> ator : patrimônio e estado de cada exemplar
+  end
+end
+@enduml

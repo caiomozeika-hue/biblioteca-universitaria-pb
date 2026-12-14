@@ -1,0 +1,35 @@
+@startuml com-uc02-realizar-emprestimo
+' Projeto de Bloco 26E4_5 · TP2 · Caio Mozeika
+skinparam shadowing false
+skinparam rectangle {
+  BackgroundColor #FDFDF7
+  BorderColor #333333
+}
+skinparam defaultTextAlignment left
+title Diagrama de Comunicação · UC-02 Realizar empréstimo\nProjeto de Bloco 26E4_5 · Caio Mozeika
+
+actor Bibliotecário as ator
+rectangle "<u>:MenuConsole</u>" as menu
+rectangle "<u>:Biblioteca</u>" as bib
+rectangle "<u>operador:Bibliotecario</u>" as op
+rectangle "<u>:CadastroMembros</u>" as cad
+rectangle "<u>:Acervo</u>" as acervo
+rectangle "<u>regra:RegraEmprestimo</u>" as regra
+rectangle "<u>m:Membro</u>" as m
+rectangle "<u>ex:Exemplar</u>" as ex
+rectangle "<u>e:Emprestimo</u>" as e
+rectangle "<u>livro:Livro</u>" as livro
+
+ator -down- menu : "1: informar matrícula e patrimônio ->"
+menu -down- bib : "2: realizarEmprestimo(operador, matricula, patrimonio) ->"
+bib -left- op : "2.1: podeAdministrar() ->"
+bib -down- cad : "2.2: buscar(matricula) ->"
+bib -down- acervo : "2.3: buscarExemplar(patrimonio) ->"
+bib -right- regra : "2.4*: [para cada regra] verificar(m, ex) ->"
+regra -down- m : "2.4.1: atingiuLimiteEmprestimos() ->\n2.4.2: possuiMultaPendente() ->"
+regra -down- ex : "2.4.3: podeSerEmprestadoPara(m) ->"
+bib -down- e : "2.5: <<create>> Emprestimo(ex, m, hoje) ->"
+e -down- m : "2.5.1: getPrazoEmprestimoDias() ->\n2.5.3: adicionarEmprestimo(e) ->"
+e -down- ex : "2.5.2: marcarEmprestado() ->"
+bib -down- livro : "2.6: buscarReservaDe(m) ->\n2.7: [tinha reserva] removerReserva(r) ->"
+@enduml

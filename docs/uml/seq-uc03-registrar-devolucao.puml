@@ -1,0 +1,57 @@
+@startuml seq-uc03-registrar-devolucao
+' Projeto de Bloco 26E4_5 · TP2 · Caio Mozeika
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+autonumber
+title Diagrama de Sequência · UC-03 Registrar devolução\nProjeto de Bloco 26E4_5 · Caio Mozeika
+
+actor Bibliotecário as ator
+participant ":MenuConsole" as menu
+participant ":Biblioteca" as bib
+participant ":Acervo" as acervo
+participant "ex:Exemplar" as ex
+participant "e:Emprestimo" as e
+participant "m:Membro" as m
+participant "livro:Livro" as livro
+
+ator -> menu : opção 3, patrimônio, data, estado
+menu -> bib : registrarDevolucao(operador, patrimonio, data, estado)
+bib -> bib : exigirAdministrador(operador)
+bib -> acervo : buscarExemplar(patrimonio)
+acervo --> bib : ex
+bib -> bib : buscarEmprestimoAtivo(ex)
+alt exemplar sem empréstimo ativo (A3)
+  bib --> menu : RegraNegocioException("UC-03 A3")
+  menu --> ator : "RECUSADO: exemplar não possui empréstimo ativo"
+end
+
+bib -> e : encerrar(data)
+e -> m : removerEmprestimo(e)
+e -> e : calcularDiasAtraso(data)
+alt dias de atraso > 0 (A1, RN-02)
+  create "multa:Multa" as multa
+  e -> multa : new Multa(e, dias)
+  note right of multa : valor = dias x R$ 2,00
+  e -> m : adicionarMulta(multa)
+end
+e --> bib : Optional<Multa>
+
+opt exemplar voltou com dano (A4)
+  bib -> ex : atualizarEstado(estado)
+end
+
+bib -> bib : destinarExemplarDevolvido(ex)
+bib -> livro : proximaReservaAguardando()
+livro --> bib : Optional<Reserva>
+alt há reserva e o estado permite empréstimo (A2, RN-07)
+  bib -> ex : reterPara(membroDaReserva)
+else sem reserva
+  bib -> ex : liberar()
+end
+
+create "r:ResultadoDevolucao" as res
+bib -> res : new ResultadoDevolucao(e, multa, notificado)
+bib --> menu : r
+menu --> ator : confirmação, multa (se houver) e aviso de reserva
+@enduml
